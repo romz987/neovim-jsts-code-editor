@@ -111,6 +111,7 @@ M.mason = {
     "typescript-language-server",
     "tailwindcss-language-server",
     "js-debug-adapter",
+    "prettier",
     -- json
     "json-lsp",
     -- yaml / toml
