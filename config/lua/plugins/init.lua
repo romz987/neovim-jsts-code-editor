@@ -622,7 +622,6 @@ return {
         "rcarriga/nvim-dap-ui",
         opts = {},
         -- [nvim-dap-ui конфигурация]: setup вынесен в отдельный модуль, чтобы не раздувать конфиг
-        -- содержит, в том числе, конфигурацию nvim-dap-ui для python
         config = function(_, opts)
           require("plugins.nvim-dap.nvim-dap-ui.nvim-dap-ui-config").setup(opts)
         end,

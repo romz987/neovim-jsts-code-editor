@@ -62,7 +62,16 @@ M.base46 = {
 
 -- элементы интерфейса
 M.ui = {
-  -- cmp (автодополнение) - оставляем default ("красивше" там все равно нет)
+
+  -- стиль окошка автодополнения
+  cmp = {
+    lspkind_text = true,
+    style = "atom", -- default/flat_light/flat_dark/atom/atom_colored
+    format_colors = {
+      lsp = true,
+    },
+  },
+
   -- telescope - внешний вид плагина telescope - оставляем default
 
   -- настройки statusline

@@ -1,5 +1,7 @@
 # Neovim JavaScript / TypeScript Code Editor
 
+Гайд рассчитан на Neovim версии 0.12+.  
+
 Это пошаговая инструкция по сборке полноценного JavaScript / TypeScript Code Editor  
 на базе Neovim 0.12+ и конфигурационного фреймворка NvChad.
 Проект состоит из пяти основных этапов:
@@ -1372,7 +1374,7 @@ return {
 [duplicate github page](https://github.com/hinell/duplicate.nvim)  
   
 `fedepujol/move.nvim`  
-Перемещение строк и блоков с возможностью сохранения индентации.  
+Перемещение строк и блоков с возможностью сохранения отступов.  
 [move github page](https://github.com/fedepujol/move.nvim)  
   
 ### Уведомления и интерфейс
@@ -1514,15 +1516,10 @@ lazyvim dap spec: [lazyvim dap core specification](https://www.lazyvim.org/extra
 Система автодополнения (completion) и всё, что с ней связано: движок сниппетов, источники, авто-закрытие скобок.
 | Плагин | Описание | Ссылка |
 | --- | --- | --- |
-| hrsh7th/nvim-cmp | Основной фреймворк автодополнения (completion engine) | [https://github.com/hrsh7th/nvim-cmp](https://github.com/hrsh7th/nvim-cmp) |
+| saghen/blink.cmp | Основной фреймворк автодополнения (completion engine) | [https://github.com/saghen/blink.cmp](https://github.com/saghen/blink.cmp) |
 | L3MON4D3/LuaSnip | Движок сниппетов с поддержкой сложных преобразований | [https://github.com/L3MON4D3/LuaSnip](https://github.com/L3MON4D3/LuaSnip) |
 | rafamadriz/friendly-snippets | Коллекция готовых сниппетов для множества языков и фреймворков | [https://github.com/rafamadriz/friendly-snippets](https://github.com/rafamadriz/friendly-snippets) |
 | windwp/nvim-autopairs | Автоматическое закрытие скобок, кавычек и других парных символов | [https://github.com/windwp/nvim-autopairs](https://github.com/windwp/nvim-autopairs) |
-| saadparwaiz1/cmp_luasnip | Источник сниппетов LuaSnip для nvim-cmp | [https://github.com/saadparwaiz1/cmp_luasnip](https://github.com/saadparwaiz1/cmp_luasnip) |
-| hrsh7th/cmp-nvim-lua | Источник API Neovim Lua для nvim-cmp | [https://github.com/hrsh7th/cmp-nvim-lua](https://github.com/hrsh7th/cmp-nvim-lua) |
-| hrsh7th/cmp-nvim-lsp | Источник LSP-завершений для nvim-cmp | [https://github.com/hrsh7th/cmp-nvim-lsp](https://github.com/hrsh7th/cmp-nvim-lsp) |
-| hrsh7th/cmp-buffer | Источник завершений из содержимого открытых буферов для nvim-cmp | [https://github.com/hrsh7th/cmp-buffer](https://github.com/hrsh7th/cmp-buffer) |
-| FelipeLema/cmp-async-path | Источник путей файловой системы для nvim-cmp | [https://codeberg.org/FelipeLema/cmp-async-path](https://codeberg.org/FelipeLema/cmp-async-path) |
 
 ### Плагины интерфейса
 
@@ -1670,27 +1667,12 @@ LSP-обертка над tsserver. Принимает запросы от LSP-�
 ## Приложение 5: Как работает автодополнение
  
 ![Как работает автодополнение](./images/autocmp.svg)
-С автодополнением дело обстоит немного сложнее. У встроенного LSP-клиента есть базовая поддержка 
-автодополнения, но её интерфейс скромный. Поэтому обычно используют отдельный плагин - nvim-cmp. 
-Это универсальный движок автодополнения: сам по себе он не знает ни про LSP, ни про буфер, ни про 
-пути к файлам - он умеет только показывать всплывающее меню, сортировать и фильтровать варианты.  
-Все конкретные подсказки ему поставляют отдельные плагины-источники (sources), каждый из которых 
-отвечает за свой тип данных:
 
-*   cmp-nvim-lsp - источник, который запрашивает варианты у LSP-сервера через встроенный LSP-клиент и передаёт их в nvim-cmp;
-    
-*   cmp-buffer - предлагает слова, уже встречающиеся в открытых буферах;
-    
-*   cmp-path - предлагает пути к файлам;
-    
-*   cmp-nvim-lua - предлагает элементы Lua API самого Neovim (vim.api, vim.lsp.util и т.д.). Это отдельный статический источник, никак не связанный с LSP-сервером lua-language-server - он полезен именно при редактировании конфигов Neovim на Lua;
-    
-*   и другие - под сниппеты, историю буфера обмена и так далее.
-    
+*В NvChad начиная с версии 2.5 предустановлен плагин blink.cmp вместо старого nvim-cmp*
 
-Остальные возможности LSP - диагностика, переход к определению, hover-подсказки и подобное - nvim-cmp 
-не касаются. Их встроенный LSP-клиент реализует сам, напрямую через Neovim API (vim.lsp.buf.*, знаки на полях, 
-floating-окна, quickfix-список), без участия сторонних плагинов автодополнения.
+У встроенного LSP-клиента есть базовая поддержка автодополнения, но этого не хватит для полноценной работы с кодом, поэтому для полноценной работы с автодополнением в NvChad предустановлен плагин `blink.cmp`. 
+Это современный движок, который пришел на смену nvim-cmp, который использовался в NvChad ранее (до версии 2.5). Плагин `blink.cmp` совмещает в себе одном все возможности, для которых раньше требовалась связка nvim-cmp + sources + fuzzy search. 
+Базовые источники изначально встроены в `blink.cmp` и обычно их достаточно для полноценной работы. Но при необходимости `blink.cmp` можно расширять пользовательскими источниками и сторонними расширениями. Автодополнение активно в режиме вставки и в командной строке.
 
 ## Приложение 6: Как работает отладка
 
