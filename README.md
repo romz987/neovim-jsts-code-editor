@@ -15,8 +15,7 @@
 4.  Установка и настройка отладчика
     
 5.  Настройка Husky + lint-staged pre-commit pipeline (ESLint)
-    
-
+  
 А также включает подборку полезных и функциональных плагинов для повседневной работы.
 
 В директории `config` расположен пример конфигурации с подробными комментариями, 
@@ -1497,6 +1496,9 @@ debugging guide: [guide to debugging in neovim](https://tamerlan.dev/a-guide-to-
 lazyvim dap spec: [lazyvim dap core specification](https://www.lazyvim.org/extras/dap/core)  
 
 документация tsconfig.json: [typescript-lang docs](https://www.typescriptlang.org/docs/handbook/tsconfig-json.html)  
+  
+JazzyGrim fullstack developer dots: [JazzyGrim github repo](https://github.com/JazzyGrim)  
+Takuya Matsuyama docs: [craftzdog github repo](https://github.com/craftzdog)  
 
 ## Приложение 1: Плагины NvChad по умолчанию
 
