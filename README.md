@@ -74,7 +74,13 @@
 *   [Приложение 6: Как работает отладка](#%D0%BF%D1%80%D0%B8%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5-6-%D0%BA%D0%B0%D0%BA-%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B0%D0%B5%D1%82-%D0%BE%D1%82%D0%BB%D0%B0%D0%B4%D0%BA%D0%B0)
     
 *   [Советы и хитрости](#%D1%81%D0%BE%D0%B2%D0%B5%D1%82%D1%8B-%D0%B8-%D1%85%D0%B8%D1%82%D1%80%D0%BE%D1%81%D1%82%D0%B8)
-    
+
+    *   [Подсветка строки с курсором](#подсветка-строки-с-курсором)
+        
+    *   [Корректное определение типов файлов на примере docker-compose](#корректное-определение-типов-файлов-на-примере-docker-compose)
+        
+    *   [Решение проблемы с надоедливыми HTML-тегами emmet в автодополнении](#решение-проблемы-с-надоедливыми-html-тегами-emmet-в-автодополнении)
+
 
 ## Часть 1: Установка и настройка NvChad
 
@@ -172,6 +178,7 @@ git clone https://github.com/NvChad/starter ~/.config/nvim && nvim
 ```
 :Lazy sync
 :MasonInstallAll
+
 ```
 ## Часть 2: Установка и настройка инструментов разработчика
 
@@ -531,6 +538,11 @@ M.mason = {
 ```vim
 :MasonInstallAll
 ```
+
+Emmet LSP в связке с `blink.cmp`, который предустановлен в текущей версии NvChad приводит к проблеме с вездесущими надоедливыми HTML-тегами 
+в предложениях автодополнения `blink.cmp`. Как решить эту проблему описано здесь:  
+
+[Решение проблемы с надоедливыми HTML-тегами emmet в автодополнении]().
 
 #### Установка nvim-emmet
 
@@ -1737,3 +1749,59 @@ require "filetypes"
 ```
 
 Перепроверить `filetype?`
+
+### Решение проблемы с надоедливыми HTML-тегами emmet в автодополнении
+
+Установленный во второй части `emmet-language-server`, который активируется в typescriptreact и javascriptreact буферах является источником автодополнения для `blink.cmp`.
+При этом сам `emmet_language_server` не умеет определять контекст JSX и поэтому может предлагать свои теги в любом месте файла и это поведение может быть довольно надоедливым.
+Решение этой проблемы существует и оно описано на [github странице emmet_language_server](https://github.com/olrtg/emmet-language-server/issues/42).  
+
+В решении предлагается настроить фильтрацию предложений `emmet_language_server` на уровне blink.cmp. Для того, чтобы использовать фильтрацию необходимо добавить в файл
+`plugins/init.lua` следующую конфигурацию:  
+
+```lua
+{
+    "saghen/blink.cmp",
+    opts = {
+      sources = {
+        providers = {
+          lsp = {
+            name = "LSP",
+            module = "blink.cmp.sources.lsp",
+            transform_items = function(ctx, items)
+              if not vim.tbl_contains({ "typescriptreact", "javascriptreact" }, vim.bo[ctx.bufnr].filetype) then
+                return items
+              end
+
+              return vim.tbl_filter(function(item)
+                if item.client_name ~= "emmet_language_server" then
+                  return true
+                end
+
+                local node = vim.treesitter.get_node()
+                while node do
+                  local t = node:type()
+                  if
+                    t == "jsx_element"
+                    or t == "jsx_self_closing_element"
+                    or t == "jsx_opening_element"
+                    or t == "jsx_fragment"
+                    or t == "jsx_expression"
+                  then
+                    return true
+                  end
+                  node = node:parent()
+                end
+                return false
+              end, items)
+            end,
+          },
+        },
+      },
+    },
+},
+
+```
+
+Теперь `blink.cmp` будет использовать tree-sitter для определения контекста и если курсор находится вне контекста JSX, то предложения `emmet_language_server` пропадут из 
+выдачи `blink.cmp`.
